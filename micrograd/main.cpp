@@ -22,29 +22,34 @@ int main() {
 
    const auto ys = std::array<value, 4> { 1.0, -1.0, -1.0, 1.0 };
 
-   const auto ypred = xs
-      | std::views::transform([&n](std::span<const value> x) { return n(x)[0]; })
-      | std::ranges::to<std::vector>();
+   auto loss = value{};
+   auto ypred = std::vector<value>{};
 
-   std::println("{}", ypred);
+   for ([[maybe_unused]] auto i : std::views::iota(0, 10000)) {
 
-   const auto loss_tmp = std::views::zip(ys, ypred)
-      | std::views::transform([](const auto& y_pred) { 
-         const auto y = std::get<0>(y_pred);
-         const auto ypred = std::get<1>(y_pred);
-         return (ypred - y).pow(2.0);
-      });
-   auto loss = std::ranges::fold_left(loss_tmp, value{}, std::plus{});
-   loss.backpropagate();
+      ypred = xs
+         | std::views::transform([&n](std::span<const value> x) { return n(x)[0]; })
+         | std::ranges::to<std::vector>();
 
-   std::println("Square errors:\n\n{}", loss);
+      //std::println("{}", ypred);
 
-   auto one_neuron = n.layers()[0].neurons()[0];
-   std::println("{}", one_neuron);
-   std::println("{}", one_neuron.weights()[0]);
+      const auto loss_tmp = std::views::zip(ys, ypred)
+         | std::views::transform([](const auto& y_pred) { 
+               const auto& y = std::get<0>(y_pred);
+               const auto& ypred = std::get<1>(y_pred);
+               return (ypred - y).pow(2.0);
+               });
+      loss = std::ranges::fold_left(loss_tmp, value{}, std::plus{});
+      loss.backpropagate();
 
-   const auto params = n.parameters() | std::ranges::to<std::vector>();
-   std::println("{}", params.size());
+      for (const auto& p : n.parameters()) {
+         p.descend(0.05);
+      }
+
+   }
+
+      std::println("Squared error: {}\n", loss);
+      std::println("Final prediction:\n\n{}", ypred);
 
       /*
       | std::views::enumerate

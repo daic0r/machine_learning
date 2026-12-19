@@ -56,6 +56,10 @@ namespace ice {
          return m_data->m_gradient;
       }
 
+      void descend(double rate) const {
+         m_data->m_value -= rate * m_data->m_gradient;
+      }
+
       value operator+(const value& rhs) const {
          auto ret = value{ 
             m_data->m_value + rhs.m_data->m_value, 
@@ -72,7 +76,7 @@ namespace ice {
       }
 
       value operator-(const value& rhs) const {
-         return *this + value{ -rhs.get_value() };
+         return *this + (rhs * -1.0);
       }
 
       value operator*(const value& rhs) const {
@@ -91,7 +95,7 @@ namespace ice {
       }
 
       value operator/(const value& rhs) const {
-         return *this * value{ 1.0 / rhs.get_value() };
+         return *this * rhs.pow(-1.0);
       }
 
       value tanh() const {
@@ -105,10 +109,10 @@ namespace ice {
       }
 
       value pow(double exp) const {
-         auto ret = value{ std::pow(get_value(), exp), POW, { this->m_data } };
+         auto ret = value{ std::pow(m_data->m_value, exp), POW, { this->m_data } };
          ret.m_data->m_backward = [data=ret.m_data.get(), exp]{
             assert(data->m_inputs.size() == 1);
-            data->m_inputs[0]->m_gradient += (exp * std::pow(data->m_value, exp - 1.0)) * data->m_gradient;
+            data->m_inputs[0]->m_gradient += (exp * std::pow(data->m_inputs[0]->m_value, exp - 1.0)) * data->m_gradient;
          };
 
          return ret;
