@@ -1,8 +1,15 @@
 #include <print>
 #include "value.hpp"
+#include "neuron.hpp"
+#include "formatters.hpp"
 
 int main() {
    using namespace ice;
+
+   MLP n{3, { 4, 4, 1 }};
+   std::array<value, 3> x{2.0, 3.0, -1.0};
+   const auto outs = n(x);
+   std::println("{}", outs);
 
    /*
    auto x1 = value{2.0};
@@ -31,6 +38,8 @@ int main() {
    std::println("o: value = {}, gradient = {}", o.get_value(), o.get_gradient());
    */
 
+
+   /*
    auto u = value{ 3.0 };
    auto v = u + u;
    v.backpropagate();
@@ -48,5 +57,6 @@ int main() {
    std::println("d: value = {}, gradient = {}", d.get_value(), d.get_gradient());
    std::println("e: value = {}, gradient = {}", e.get_value(), e.get_gradient());
    std::println("f: value = {}, gradient = {}", f.get_value(), f.get_gradient());
+   */
    
 }

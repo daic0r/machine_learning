@@ -32,7 +32,7 @@ namespace ice {
       std::shared_ptr<sNode> m_data{}; 
 
    public:
-      value(double val, Operation prev_op = NONE,
+      value(double val = 0.0, Operation prev_op = NONE,
             std::vector<std::shared_ptr<sNode>> inputs = {})
          : m_data{std::make_shared<sNode>( 
                val,
