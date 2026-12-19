@@ -55,6 +55,10 @@ namespace ice {
          return m_bias;
       }
 
+      auto parameters() const noexcept {
+         return std::views::concat(m_weights, std::views::single(m_bias));
+      }
+
    }; // neuron
 
    
@@ -85,6 +89,12 @@ namespace ice {
 
       std::span<const neuron> neurons() const noexcept {
          return m_neurons;
+      }
+
+      auto parameters() const noexcept {
+         return m_neurons
+            | std::views::transform([](const neuron& n) { return n.parameters(); })
+            | std::views::join;
       }
 
    }; // layer
@@ -120,6 +130,16 @@ namespace ice {
             tmp = layer(tmp);
          }
          return tmp;
+      }
+
+      std::span<const layer> layers() const noexcept {
+         return m_layers;
+      }
+
+      auto parameters() const noexcept {
+         return m_layers
+            | std::views::transform([](const layer& l) { return l. parameters(); })
+            | std::views::join;
       }
    };
 }

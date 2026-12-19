@@ -7,9 +7,51 @@ int main() {
    using namespace ice;
 
    MLP n{3, { 4, 4, 1 }};
-   std::array<value, 3> x{2.0, 3.0, -1.0};
-   const auto outs = n(x);
-   std::println("{}", outs);
+   //std::array<value, 3> x{2.0, 3.0, -1.0};
+   //const auto outs = n(x);
+   //std::println("{}", outs);
+
+   const auto xs = std::array<std::array<value, 3>, 4>{
+      {
+         std::array<value, 3>{ 2.0, 3.0, -1.0 },
+         std::array<value, 3>{ 3.0, -1.0, 0.5 },
+         std::array<value, 3>{ 0.5, 1.0, 1.0 },
+         std::array<value, 3>{ 1.0, 1.0, -1.0 }
+      }
+   };
+
+   const auto ys = std::array<value, 4> { 1.0, -1.0, -1.0, 1.0 };
+
+   const auto ypred = xs
+      | std::views::transform([&n](std::span<const value> x) { return n(x)[0]; })
+      | std::ranges::to<std::vector>();
+
+   std::println("{}", ypred);
+
+   const auto loss_tmp = std::views::zip(ys, ypred)
+      | std::views::transform([](const auto& y_pred) { 
+         const auto y = std::get<0>(y_pred);
+         const auto ypred = std::get<1>(y_pred);
+         return (ypred - y).pow(2.0);
+      });
+   auto loss = std::ranges::fold_left(loss_tmp, value{}, std::plus{});
+   loss.backpropagate();
+
+   std::println("Square errors:\n\n{}", loss);
+
+   auto one_neuron = n.layers()[0].neurons()[0];
+   std::println("{}", one_neuron);
+   std::println("{}", one_neuron.weights()[0]);
+
+   const auto params = n.parameters() | std::ranges::to<std::vector>();
+   std::println("{}", params.size());
+
+      /*
+      | std::views::enumerate
+      | std::views::transform([](std::size_t i, const value& val) {
+         return 
+      })
+      */
 
    /*
    auto x1 = value{2.0};
