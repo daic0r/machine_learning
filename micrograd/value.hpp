@@ -99,7 +99,7 @@ namespace ice {
          std::vector<sNode*> deps;
          std::unordered_set<sNode*> visited;
 
-         const auto topo_sort = [&deps, &visited](this auto&& self, sNode* node) -> void {
+         const auto topo_sort = [this, &deps, &visited](this auto&& self, sNode* node) -> void {
             if (!visited.contains(node)) {
                visited.insert(node);
                for (const auto child : node->m_inputs 
@@ -108,6 +108,8 @@ namespace ice {
                {
                   self(child);
                }
+               if (node != m_data.get())
+                  node->m_gradient = 0.0;
                deps.push_back(node);
             }
          };
